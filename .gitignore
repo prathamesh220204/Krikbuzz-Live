@@ -1,0 +1,26 @@
+
+# Eclipse workspace files
+.metadata/
+**/.metadata/
+
+# Eclipse project settings
+.classpath
+.project
+.settings/
+
+# Java / Maven
+target/
+**/target/
+*.class
+
+# VS Code
+.vscode/
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
