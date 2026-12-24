@@ -13,4 +13,6 @@ public interface BallDeliveryRepository
         Long matchId,
         Long seq
     );
+    
+    List<BallDelivery> findByMatch_IdOrderBySeqAsc(Long matchId);
 }

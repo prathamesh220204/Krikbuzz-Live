@@ -1,4 +1,3 @@
-
 package com.krikbuzz.config;
 
 import org.springframework.context.annotation.Bean;
@@ -11,21 +10,18 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
 
         http
             .csrf(csrf -> csrf.disable())
 
             .authorizeHttpRequests(auth -> auth
 
-                // Allow health API without login
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/health"
-                ).permitAll()
+                .requestMatchers("/api/health").permitAll()
 
-                // Other APIs require authentication
+                .requestMatchers("/api/matches/**").permitAll()
+
                 .anyRequest().authenticated()
             );
 
