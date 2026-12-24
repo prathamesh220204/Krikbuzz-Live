@@ -60,7 +60,12 @@ public class BallDeliveryService {
         ball.setExtras(request.extras());
         ball.setWicket(request.wicket());
         ball.setCommentary(request.commentary());
-
+        
+        ball.setLegalDelivery(
+        	    request.legalDelivery() == null
+        	        || request.legalDelivery()
+        	);
+        
         BallDelivery savedBall = ballRepository.save(ball);
 
         return convertToResponse(savedBall);
@@ -116,7 +121,9 @@ public class BallDeliveryService {
                 ball.getExtras(),
                 ball.getWicket(),
                 ball.getCommentary(),
-                ball.getCreatedAt()
+                ball.getCreatedAt(),
+                ball.getLegalDelivery()
+                
         );
     }
 }

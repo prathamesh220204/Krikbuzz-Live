@@ -39,7 +39,9 @@ public record BallRequest(
     @NotNull
     Boolean wicket,
 
-    String commentary
+    String commentary,
+    
+    Boolean legalDelivery
 
 ) {
 }

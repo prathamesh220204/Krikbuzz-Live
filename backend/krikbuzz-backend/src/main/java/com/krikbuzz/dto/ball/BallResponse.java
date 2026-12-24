@@ -16,7 +16,8 @@ public record BallResponse(
     Integer extras,
     Boolean wicket,
     String commentary,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    Boolean legalDelivery
 
 ) {
 }

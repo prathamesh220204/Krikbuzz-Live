@@ -45,6 +45,8 @@ public class BallDelivery {
     private String commentary;
 
     private LocalDateTime createdAt;
+    
+    private Boolean legalDelivery = true;
 
     public BallDelivery() {
     }
@@ -53,7 +55,6 @@ public class BallDelivery {
     public void onCreate() {
         createdAt = LocalDateTime.now();
     }
-
     
  // Generate getters and setters
 	public Long getId() {
@@ -161,7 +162,13 @@ public class BallDelivery {
 	}
 
     
-    
+	public Boolean getLegalDelivery() {
+	    return legalDelivery;
+	}
+
+	public void setLegalDelivery(Boolean legalDelivery) {
+	    this.legalDelivery = legalDelivery;
+	}
     
     
 }
