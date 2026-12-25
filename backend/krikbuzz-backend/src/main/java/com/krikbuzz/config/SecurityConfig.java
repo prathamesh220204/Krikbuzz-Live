@@ -1,6 +1,7 @@
 
 package com.krikbuzz.config;
-
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.core.Ordered;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
@@ -20,6 +21,20 @@ import com.krikbuzz.service.JwtService;
 
 @Configuration
 public class SecurityConfig {
+	
+	
+	@Bean
+	public FilterRegistrationBean<JwtAuthenticationFilter>
+	        jwtFilterRegistration(JwtAuthenticationFilter jwtFilter) {
+
+	    FilterRegistrationBean<JwtAuthenticationFilter> registration =
+	            new FilterRegistrationBean<>();
+
+	    registration.setFilter(jwtFilter);
+	    registration.setEnabled(false);
+
+	    return registration;
+	}
 
     @Bean
     public PasswordEncoder passwordEncoder() {

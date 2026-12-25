@@ -5,7 +5,19 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "predictions")
+@Table(
+	    name = "predictions",
+	    uniqueConstraints = {
+	        @UniqueConstraint(
+	            columnNames = {
+	                "user_id",
+	                "match_id",
+	                "innings",
+	                "over_number"
+	            }
+	        )
+	    }
+	)
 public class Prediction {
 
     @Id
