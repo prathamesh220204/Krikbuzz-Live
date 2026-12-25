@@ -7,6 +7,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import com.krikbuzz.dto.prediction.PredictionPointsResponse;
 import com.krikbuzz.dto.prediction.PredictionRequest;
 import com.krikbuzz.dto.prediction.PredictionResponse;
 import com.krikbuzz.service.PredictionService;
@@ -52,4 +53,22 @@ public class PredictionController {
 
         return predictionService.getMatchPredictions(matchId);
     }
+    
+    @PostMapping("/matches/{matchId}/predictions/settle")
+    public List<PredictionPointsResponse> settleOver(
+            @PathVariable Long matchId,
+            @RequestParam Integer innings,
+            @RequestParam Integer overNumber) {
+
+        return predictionService.settleOver(
+                matchId,
+                innings,
+                overNumber
+        );
+    }
+    
+    
+    
+    
+    
 }

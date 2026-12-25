@@ -1,3 +1,4 @@
+
 package com.krikbuzz.service;
 
 import java.nio.charset.StandardCharsets;
@@ -9,7 +10,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Jwts;
-
 import io.jsonwebtoken.security.Keys;
 
 @Service
@@ -22,19 +22,15 @@ public class JwtService {
     private long expiration;
 
     private SecretKey getSigningKey() {
-
         return Keys.hmacShaKeyFor(
-            secret.getBytes(StandardCharsets.UTF_8)
+                secret.getBytes(StandardCharsets.UTF_8)
         );
     }
 
     public String generateToken(String email) {
 
         Date now = new Date();
-
-        Date expiry = new Date(
-            now.getTime() + expiration
-        );
+        Date expiry = new Date(now.getTime() + expiration);
 
         return Jwts.builder()
                 .subject(email)
@@ -57,8 +53,8 @@ public class JwtService {
     public boolean isTokenValid(String token) {
 
         try {
-            extractEmail(token);
-            return true;
+            String email = extractEmail(token);
+            return email != null && !email.isBlank();
         } catch (Exception exception) {
             return false;
         }

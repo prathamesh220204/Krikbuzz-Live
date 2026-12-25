@@ -1,9 +1,7 @@
 
 package com.krikbuzz.config;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.core.Ordered;
-import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -11,6 +9,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -21,20 +20,6 @@ import com.krikbuzz.service.JwtService;
 
 @Configuration
 public class SecurityConfig {
-	
-	
-	@Bean
-	public FilterRegistrationBean<JwtAuthenticationFilter>
-	        jwtFilterRegistration(JwtAuthenticationFilter jwtFilter) {
-
-	    FilterRegistrationBean<JwtAuthenticationFilter> registration =
-	            new FilterRegistrationBean<>();
-
-	    registration.setFilter(jwtFilter);
-	    registration.setEnabled(false);
-
-	    return registration;
-	}
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -46,13 +31,21 @@ public class SecurityConfig {
             AppUserRepository userRepository) {
 
         return email -> {
-            var user = userRepository.findByEmail(email)
+            var appUser = userRepository.findByEmail(email)
                     .orElseThrow(() ->
-                            new RuntimeException("User not found"));
+                            new UsernameNotFoundException("User not found"));
 
-            return User.withUsername(user.getEmail())
-                    .password(user.getPassword())
-                    .roles(user.getRole())
+            String role = appUser.getRole();
+
+            if (role == null || role.isBlank()) {
+                role = "USER";
+            }
+
+            role = role.replace("ROLE_", "");
+
+            return User.withUsername(appUser.getEmail())
+                    .password(appUser.getPassword())
+                    .roles(role)
                     .build();
         };
     }
@@ -68,6 +61,21 @@ public class SecurityConfig {
         );
     }
 
+    // Prevent Spring Boot from registering this filter twice.
+    // It must run through the Spring Security filter chain only.
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter>
+            jwtFilterRegistration(JwtAuthenticationFilter jwtFilter) {
+
+        FilterRegistrationBean<JwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>();
+
+        registration.setFilter(jwtFilter);
+        registration.setEnabled(false);
+
+        return registration;
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -75,6 +83,10 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
+
+            .formLogin(form -> form.disable())
+
+            .httpBasic(basic -> basic.disable())
 
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
@@ -91,24 +103,21 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     HttpMethod.GET,
-                    "/api/matches",
-                    "/api/matches/live",
-                    "/api/matches/*"
+                    "/api/matches/**",
+                    "/api/leaderboard/**"
                 ).permitAll()
 
-                .requestMatchers(
-                    "/ws/**"
-                ).permitAll()
+                .requestMatchers("/ws/**").permitAll()
 
                 .anyRequest().authenticated()
             )
 
-            // Return 401 when authentication is missing
             .exceptionHandling(exception -> exception
                 .authenticationEntryPoint((request, response, authException) -> {
-                    response.sendError(
-                        HttpServletResponse.SC_UNAUTHORIZED,
-                        "Unauthorized: Authentication required"
+                    response.setStatus(401);
+                    response.setContentType("application/json");
+                    response.getWriter().write(
+                        "{\"status\":401,\"message\":\"Unauthorized. Provide a valid JWT Bearer token.\"}"
                     );
                 })
             )

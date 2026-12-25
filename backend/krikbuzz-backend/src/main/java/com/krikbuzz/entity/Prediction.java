@@ -45,8 +45,16 @@ public class Prediction {
 
     public Prediction() {
     }
+    
+    @Column
+    private Integer actualRuns;
 
-    @PrePersist
+    @Column(nullable = false)
+    private Boolean settled = false;
+
+    
+
+	@PrePersist
     public void onCreate() {
         createdAt = LocalDateTime.now();
     }
@@ -116,4 +124,19 @@ public class Prediction {
 		this.createdAt = createdAt;
 	}
     
+	public Integer getActualRuns() {
+		return actualRuns;
+	}
+
+	public void setActualRuns(Integer actualRuns) {
+		this.actualRuns = actualRuns;
+	}
+
+	public Boolean getSettled() {
+		return settled;
+	}
+
+	public void setSettled(Boolean settled) {
+		this.settled = settled;
+	}
 }
