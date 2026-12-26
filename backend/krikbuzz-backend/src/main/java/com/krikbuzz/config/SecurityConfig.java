@@ -29,23 +29,20 @@ public class SecurityConfig {
 
 	@Bean
 	public CorsConfigurationSource corsConfigurationSource() {
+
 	    CorsConfiguration configuration = new CorsConfiguration();
 
-	    configuration.setAllowedOrigins(
-	        List.of(
-	            "http://localhost:5173",
-	            "https://krikbuzz-frontend-henna.vercel.app"
-	        )
-	    );
+	    configuration.setAllowedOrigins(List.of(
+	        "http://localhost:5173",
+	        "https://krikbuzz-frontend-henna.vercel.app"
+	    ));
 
 	    configuration.setAllowedMethods(
 	        List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
 	    );
 
 	    configuration.setAllowedHeaders(List.of("*"));
-
 	    configuration.setAllowCredentials(true);
-
 	    configuration.setMaxAge(3600L);
 
 	    UrlBasedCorsConfigurationSource source =
@@ -131,10 +128,13 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers(
-                    "/api/health",
-                    "/api/auth/**"
-                ).permitAll()
+            		.requestMatchers("/api/health").permitAll()
+
+            		.requestMatchers(
+            		    HttpMethod.POST,
+            		    "/api/auth/register",
+            		    "/api/auth/login"
+            		).permitAll()
 
                 .requestMatchers(
                     HttpMethod.GET,
