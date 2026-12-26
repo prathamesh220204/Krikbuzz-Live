@@ -7,6 +7,8 @@ import Register from './pages/Register';
 import MatchDetails from './pages/MatchDetails';
 import NotFound from './pages/NotFound';
 import Prediction from './pages/Prediction';
+import MyPredictions from './pages/MyPredictions';
+import Leaderboard from './pages/Leaderboard';
 
 function App() {
     return (
@@ -20,6 +22,8 @@ function App() {
                 <Route path="/matches/:id" element={<MatchDetails />} />
                 <Route path="*" element={<NotFound />} />
                 <Route path="/matches/:id/predictions" element={<Prediction />} />
+                <Route path="/my-predictions" element={<MyPredictions />} />
+                <Route path="/leaderboard" element={<Leaderboard />} />
             </Routes>
         </BrowserRouter>
     );

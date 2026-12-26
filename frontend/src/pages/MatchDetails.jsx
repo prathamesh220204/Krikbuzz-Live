@@ -9,6 +9,7 @@ import {
 
 import Scoreboard from "../components/Scoreboard";
 import BallCommentary from "../components/BallCommentary";
+import Chat from '../components/Chat';
 
 function MatchDetails() {
   const { id } = useParams();
@@ -118,7 +119,7 @@ function MatchDetails() {
           Make a Prediction
         </Link>
       </div>
-      
+
       {error && <div className="alert alert-warning">{error}</div>}
 
       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -139,6 +140,7 @@ function MatchDetails() {
       <h3 className="mb-3">Match Commentary</h3>
 
       <BallCommentary balls={balls} />
+      <Chat matchId={id} />
     </div>
   );
 }

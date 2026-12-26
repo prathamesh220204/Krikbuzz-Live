@@ -36,6 +36,18 @@ function Navbar() {
                 Register
               </NavLink>
             </li>
+
+            <li className="nav-item">
+              <NavLink className="nav-link" to="/my-predictions">
+                My Predictions
+              </NavLink>
+            </li>
+
+            <li className="nav-item">
+              <Link className="nav-link" to="/leaderboard">
+                Leaderboard
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
