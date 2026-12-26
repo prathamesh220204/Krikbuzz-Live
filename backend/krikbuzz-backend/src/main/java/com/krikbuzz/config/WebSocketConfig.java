@@ -1,4 +1,3 @@
-
 package com.krikbuzz.config;
 
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +21,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
 
         registry.addEndpoint("/ws")
-                .setAllowedOriginPatterns("*")
+                .setAllowedOriginPatterns(
+                    "http://localhost:5173",
+                    "https://krikbuzz-frontend-henna.vercel.app"
+                )
                 .withSockJS();
     }
 }
