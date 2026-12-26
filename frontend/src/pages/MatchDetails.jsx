@@ -1,0 +1,137 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+
+import {
+  getMatchById,
+  getMatchScore,
+  getMatchBalls,
+} from "../services/matchService";
+
+import Scoreboard from "../components/Scoreboard";
+import BallCommentary from "../components/BallCommentary";
+
+function MatchDetails() {
+  const { id } = useParams();
+
+  const [match, setMatch] = useState(null);
+  const [score, setScore] = useState(null);
+  const [balls, setBalls] = useState([]);
+  const [innings, setInnings] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const loadMatchData = async () => {
+      try {
+        const [matchData, scoreData, ballsData] = await Promise.all([
+          getMatchById(id),
+          getMatchScore(id, innings),
+          getMatchBalls(id),
+        ]);
+
+        if (active) {
+          setMatch(matchData);
+          setScore(scoreData);
+          setBalls(ballsData.filter((ball) => ball.innings === innings));
+          setError("");
+        }
+      } catch (err) {
+        console.error(err);
+
+        if (active) {
+          setError("Unable to load match details.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadMatchData();
+
+    const intervalId = setInterval(loadMatchData, 5000);
+
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, [id, innings]);
+
+  if (loading) {
+    return (
+      <div className="container text-center mt-5">
+        <div className="spinner-border text-primary"></div>
+        <p>Loading match...</p>
+      </div>
+    );
+  }
+
+  if (error && !match) {
+    return (
+      <div className="container mt-5">
+        <div className="alert alert-danger">{error}</div>
+        <Link to="/" className="btn btn-primary">
+          Go Home
+        </Link>
+      </div>
+    );
+  }
+
+  if (!match) {
+    return <div className="container mt-5">Match not found.</div>;
+  }
+
+  return (
+    <div className="container mt-4">
+      <Link to="/" className="btn btn-outline-secondary mb-4">
+        ← Back to Matches
+      </Link>
+
+      <div className="card shadow-sm mb-4">
+        <div className="card-body text-center">
+          <span
+            className={`badge ${
+              match.status === "LIVE" ? "bg-danger" : "bg-primary"
+            }`}
+          >
+            {match.status}
+          </span>
+
+          <h2 className="fw-bold mt-3">
+            {match.teamA} VS {match.teamB}
+          </h2>
+
+          <p className="text-muted mb-0">
+            Venue: {match.venue || "Not available"}
+          </p>
+        </div>
+      </div>
+
+      {error && <div className="alert alert-warning">{error}</div>}
+
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h3 className="mb-0">Live Scoreboard</h3>
+
+        <select
+          className="form-select w-auto"
+          value={innings}
+          onChange={(e) => setInnings(Number(e.target.value))}
+        >
+          <option value={1}>1st Innings</option>
+          <option value={2}>2nd Innings</option>
+        </select>
+      </div>
+
+      <Scoreboard score={score} />
+
+      <h3 className="mb-3">Match Commentary</h3>
+
+      <BallCommentary balls={balls} />
+    </div>
+  );
+}
+
+export default MatchDetails;

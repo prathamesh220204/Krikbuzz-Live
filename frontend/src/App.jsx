@@ -4,23 +4,23 @@ import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import MatchDetails from './pages/MatchDetails';
 import NotFound from './pages/NotFound';
 
 function App() {
-  return (
-    <BrowserRouter>
+    return (
+        <BrowserRouter>
+            <Navbar />
 
-      <Navbar />
-
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-
-    </BrowserRouter>
-  );
+            <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/matches/:id" element={<MatchDetails />} />
+                <Route path="*" element={<NotFound />} />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;
