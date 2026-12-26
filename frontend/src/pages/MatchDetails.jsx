@@ -110,6 +110,15 @@ function MatchDetails() {
         </div>
       </div>
 
+      <div className="mb-4">
+        <Link
+          to={`/matches/${id}/predictions`}
+          className="btn btn-success w-100"
+        >
+          Make a Prediction
+        </Link>
+      </div>
+      
       {error && <div className="alert alert-warning">{error}</div>}
 
       <div className="d-flex justify-content-between align-items-center mb-3">

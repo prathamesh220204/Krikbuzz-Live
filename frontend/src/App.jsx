@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import MatchDetails from './pages/MatchDetails';
 import NotFound from './pages/NotFound';
+import Prediction from './pages/Prediction';
 
 function App() {
     return (
@@ -18,6 +19,7 @@ function App() {
                 <Route path="/register" element={<Register />} />
                 <Route path="/matches/:id" element={<MatchDetails />} />
                 <Route path="*" element={<NotFound />} />
+                <Route path="/matches/:id/predictions" element={<Prediction />} />
             </Routes>
         </BrowserRouter>
     );
