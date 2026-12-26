@@ -1,28 +1,34 @@
+
 import { useEffect, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
+
 import {
     getChatMessages,
     sendChatMessage
 } from '../services/chatService';
 
 function Chat({ matchId }) {
-
     const [messages, setMessages] = useState([]);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [connected, setConnected] = useState(false);
 
     useEffect(() => {
-
         let stompClient;
+        let active = true;
 
         const loadChat = async () => {
             try {
                 const data = await getChatMessages(matchId);
-                setMessages(data);
+
+                if (active) {
+                    setMessages(data);
+                }
             } catch (err) {
-                setError('Unable to load chat messages.');
+                if (active) {
+                    setError('Unable to load chat messages.');
+                }
             }
         };
 
@@ -35,6 +41,8 @@ function Chat({ matchId }) {
             reconnectDelay: 5000,
 
             onConnect: () => {
+                if (!active) return;
+
                 setConnected(true);
 
                 stompClient.subscribe(
@@ -42,9 +50,11 @@ function Chat({ matchId }) {
                     (response) => {
                         const newMessage = JSON.parse(response.body);
 
-                        setMessages((previousMessages) => {
+                        if (!active) return;
+
+                        setMessages(previousMessages => {
                             const exists = previousMessages.some(
-                                (item) => item.id === newMessage.id
+                                item => item.id === newMessage.id
                             );
 
                             if (exists) {
@@ -58,17 +68,18 @@ function Chat({ matchId }) {
             },
 
             onDisconnect: () => {
-                setConnected(false);
+                if (active) setConnected(false);
             },
 
             onWebSocketClose: () => {
-                setConnected(false);
+                if (active) setConnected(false);
             }
         });
 
         stompClient.activate();
 
         return () => {
+            active = false;
             stompClient.deactivate();
         };
 
@@ -77,9 +88,7 @@ function Chat({ matchId }) {
     const handleSendMessage = async (e) => {
         e.preventDefault();
 
-        if (!message.trim()) {
-            return;
-        }
+        if (!message.trim()) return;
 
         try {
             await sendChatMessage(matchId, message.trim());
@@ -93,36 +102,33 @@ function Chat({ matchId }) {
     };
 
     return (
-        <div className="card mt-4">
+        <div className="card mt-4 shadow-sm">
 
-            <div className="card-header d-flex justify-content-between">
-                <h5 className="mb-0">Live Match Chat</h5>
+            <div className="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <h5 className="mb-0">
+                    Live Match Chat
+                </h5>
 
                 <span className={connected ? 'text-success' : 'text-danger'}>
-                    {connected ? 'Connected' : 'Disconnected'}
+                    ● {connected ? 'Connected' : 'Disconnected'}
                 </span>
+
             </div>
 
-            <div
-                className="card-body"
-                style={{
-                    height: '350px',
-                    overflowY: 'auto'
-                }}
-            >
+            <div className="card-body chat-messages">
 
                 {messages.length === 0 ? (
                     <p className="text-center text-muted">
                         No messages yet. Start the conversation!
                     </p>
                 ) : (
-
-                    messages.map((item) => (
+                    messages.map(item => (
                         <div key={item.id} className="mb-3">
 
                             <strong>{item.username}</strong>
 
-                            <div className="bg-light p-2 rounded">
+                            <div className="bg-light p-2 rounded chat-message-text">
                                 {item.message}
                             </div>
 
@@ -132,7 +138,6 @@ function Chat({ matchId }) {
 
                         </div>
                     ))
-
                 )}
 
             </div>
@@ -145,14 +150,17 @@ function Chat({ matchId }) {
 
             <div className="card-footer">
 
-                <form onSubmit={handleSendMessage} className="d-flex gap-2">
+                <form
+                    onSubmit={handleSendMessage}
+                    className="d-flex flex-column flex-sm-row gap-2"
+                >
 
                     <input
                         type="text"
                         className="form-control"
                         placeholder="Write a message..."
                         value={message}
-                        onChange={(e) => setMessage(e.target.value)}
+                        onChange={e => setMessage(e.target.value)}
                         maxLength={1000}
                     />
 

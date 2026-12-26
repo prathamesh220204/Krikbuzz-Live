@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { createPrediction } from '../services/predictionService';
@@ -60,13 +61,15 @@ function Prediction() {
     };
 
     return (
-        <div className="container mt-5">
+        <div className="container py-4 py-md-5">
+
             <div className="row justify-content-center">
-                <div className="col-md-6">
 
-                    <div className="card shadow p-4">
+                <div className="col-12 col-sm-10 col-md-7 col-lg-6">
 
-                        <h2 className="text-center mb-4">
+                    <div className="card shadow-sm p-3 p-md-4">
+
+                        <h2 className="text-center fw-bold mb-3">
                             🏏 Make Your Prediction
                         </h2>
 
@@ -156,8 +159,11 @@ function Prediction() {
                         </Link>
 
                     </div>
+
                 </div>
+
             </div>
+
         </div>
     );
 }

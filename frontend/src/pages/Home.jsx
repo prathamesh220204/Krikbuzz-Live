@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import MatchCard from '../components/MatchCard';
 import { getAllMatches, getLiveMatches } from '../services/matchService';
@@ -33,16 +34,19 @@ function Home() {
         return (
             <div className="container text-center mt-5">
                 <div className="spinner-border text-primary"></div>
-                <p>Loading matches...</p>
+                <p className="mt-2">Loading matches...</p>
             </div>
         );
     }
 
     return (
-        <div className="container mt-4">
+        <div className="container-fluid container-lg py-4">
 
             <div className="text-center mb-5">
-                <h1 className="fw-bold">🏏 Krikbuzz Live</h1>
+                <h1 className="fw-bold display-5">
+                    🏏 Krikbuzz Live
+                </h1>
+
                 <p className="text-muted">
                     Live Cricket Scores, Predictions and Leaderboard
                 </p>
@@ -52,35 +56,63 @@ function Home() {
                 <div className="alert alert-danger">{error}</div>
             )}
 
-            <h3 className="mb-3">
-                <span className="text-danger">●</span> Live Matches
-            </h3>
+            {/* Live Matches */}
+            <section className="mb-5">
 
-            <div className="row g-4 mb-5">
-                {liveMatches.length > 0 ? (
-                    liveMatches.map(match => (
-                        <div className="col-md-6 col-lg-4" key={match.id}>
-                            <MatchCard match={match} />
+                <h3 className="fw-bold mb-3">
+                    <span className="text-danger">●</span> Live Matches
+                </h3>
+
+                <div className="row g-3 g-md-4">
+
+                    {liveMatches.length > 0 ? (
+                        liveMatches.map(match => (
+                            <div
+                                className="col-12 col-sm-6 col-lg-4"
+                                key={match.id}
+                            >
+                                <MatchCard match={match} />
+                            </div>
+                        ))
+                    ) : (
+                        <div className="col-12">
+                            <p className="text-muted">
+                                No live matches currently.
+                            </p>
                         </div>
-                    ))
-                ) : (
-                    <p className="text-muted">No live matches currently.</p>
-                )}
-            </div>
+                    )}
 
-            <h3 className="mb-3">All Matches</h3>
+                </div>
 
-            <div className="row g-4">
-                {matches.length > 0 ? (
-                    matches.map(match => (
-                        <div className="col-md-6 col-lg-4" key={match.id}>
-                            <MatchCard match={match} />
+            </section>
+
+            {/* All Matches */}
+            <section>
+
+                <h3 className="fw-bold mb-3">All Matches</h3>
+
+                <div className="row g-3 g-md-4">
+
+                    {matches.length > 0 ? (
+                        matches.map(match => (
+                            <div
+                                className="col-12 col-sm-6 col-lg-4"
+                                key={match.id}
+                            >
+                                <MatchCard match={match} />
+                            </div>
+                        ))
+                    ) : (
+                        <div className="col-12">
+                            <p className="text-muted">
+                                No matches available.
+                            </p>
                         </div>
-                    ))
-                ) : (
-                    <p className="text-muted">No matches available.</p>
-                )}
-            </div>
+                    )}
+
+                </div>
+
+            </section>
 
         </div>
     );
